@@ -735,7 +735,7 @@
 
       <h1 class="font-imperial text-2xl sm:text-4xl md:text-5xl font-bold text-[#ffffff] tracking-wide drop-shadow-[0_4px_16px_rgba(2,6,18,0.9)]">
         <!-- EDIT HERE: Main Royal Title -->
-        Birthday Scroll to Her Highness
+        For Javeria Shaikh
       </h1>
 
       <p class="font-display italic text-sm sm:text-lg text-[#f7e49c]/90 mt-2">
@@ -1007,7 +1007,8 @@ Anyways, I hope you have a great day. Enjoy as much as you can and just forget a
         paragraphs: [
           "I decided to make this because I had a little free time, and I didn't do anything special on our engagement anniversary either.",
           "The drama you told me about (dar-e-nijaat), I watched it and was surprised at how good it was. Now I understand why Anwar chachu is obsessed with it.",
-          "There's something I want to tell you, but I'm not sure how I should be phrasing it... Even though I am free these days, I will soon get as busy as you. The little contact we have may diminish further as we progress with university years. You are not yet bound to me"
+          "There's something I want to tell you, but I'm not sure how I should be phrasing it... Even though I am free these days, I will soon get as busy as you. The little contact we have may diminish further as we progress with university years, but just know that you're always on my mind. No matter how busy the next few years get, my focus and loyalty aren't going anywhere except for you...",
+          "Have a great day ❤️"
         ]
       }
     ];
@@ -1380,5 +1381,171 @@ Anyways, I hope you have a great day. Enjoy as much as you can and just forget a
     createGalaxyStars();
     animateGalaxy();
   </script>
+  <!-- Royal One-Time Fireworks on Scroll Open -->
+<script>
+(function () {
+  let hasFired = false;
+
+  function launchRoyalFireworks() {
+    if (hasFired) return;
+    hasFired = true;
+
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas.style, {
+      position: 'fixed',
+      top: '0',
+      left: '0',
+      width: '100vw',
+      height: '100vh',
+      pointerEvents: 'none',
+      zIndex: '9999'
+    });
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    let W = (canvas.width = window.innerWidth);
+    let H = (canvas.height = window.innerHeight);
+
+    const onResize = () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', onResize);
+
+    // Royal Gold, Pearl White & Sapphire Palette
+    const palettes = [
+      ['#FFD700', '#F5D061', '#FFF8DC', '#FFFFFF'],
+      ['#E5C158', '#FFFFFF', '#A3C6FF', '#60A5FA'],
+      ['#FDE047', '#FEF08A', '#FFFFFF', '#93C5FD']
+    ];
+
+    const rockets = [];
+    const particles = [];
+
+    function spawnRocket() {
+      const targetX = W * (0.15 + Math.random() * 0.7);
+      const targetY = H * (0.12 + Math.random() * 0.36);
+      const startX = W * (0.2 + Math.random() * 0.6);
+      const palette = palettes[Math.floor(Math.random() * palettes.length)];
+      const angle = Math.atan2(targetY - H, targetX - startX);
+      const speed = 11 + Math.random() * 4;
+
+      rockets.push({
+        x: startX,
+        y: H,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        targetY,
+        palette,
+        trail: []
+      });
+    }
+
+    function explode(x, y, palette) {
+      const count = 65 + Math.floor(Math.random() * 30);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = 1.5 + Math.random() * 5.2;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.013 + Math.random() * 0.012,
+          size: 1.8 + Math.random() * 2.2,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          glitter: Math.random() > 0.45
+        });
+      }
+    }
+
+    // Launch staggered bursts over ~3.4 seconds
+    const burstTimes = [0, 320, 650, 1050, 1450, 1900, 2350, 2850, 3300];
+    burstTimes.forEach((delay) => setTimeout(spawnRocket, delay));
+
+    const startTime = performance.now();
+    const maxDuration = 6200; // Total animation cleanup after 6.2s
+
+    function animate(now) {
+      ctx.clearRect(0, 0, W, H);
+
+      // Update & draw rising rockets
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 6) r.trail.shift();
+
+        r.x += r.vx;
+        r.y += r.vy;
+        r.vy += 0.12; // subtle gravity
+
+        ctx.beginPath();
+        for (let t = 0; t < r.trail.length; t++) {
+          ctx.lineTo(r.trail[t].x, r.trail[t].y);
+        }
+        ctx.strokeStyle = 'rgba(255, 223, 128, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (r.y <= r.targetY || r.vy >= 0) {
+          explode(r.x, r.y, r.palette);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // Update & draw explosion sparks
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.vy += 0.055; // gravity
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        const flicker = p.glitter && Math.random() > 0.65 ? 0.35 : 1;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha * flicker);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (now - startTime < maxDuration || rockets.length > 0 || particles.length > 0) {
+        requestAnimationFrame(animate);
+      } else {
+        window.removeEventListener('resize', onResize);
+        canvas.remove();
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // Trigger automatically the first time the scroll is unfurled
+  document.addEventListener('click', function (e) {
+    const clickedScrollOrToggle = e.target.closest('button, [id*="scroll"], [class*="scroll"]');
+    if (!clickedScrollOrToggle) return;
+
+    setTimeout(() => {
+      const btn = document.querySelector('button');
+      const scrollEl = document.querySelector('[class*="open"], [class*="unfurl"], [aria-expanded="true"]');
+      if (scrollEl || (btn && /roll up|close/i.test(btn.textContent))) {
+        launchRoyalFireworks();
+      }
+    }, 80);
+  });
+})();
+</script>
 </body>
 </html>
